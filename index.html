@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QuestMack">
+<meta name="theme-color" content="#871f29">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>QuestMack — protótipo</title>
 <meta name="claude:search" content="Protótipo clicável de um app de estudo gamificado. Mostra telas de celular com quizzes, mapa de missões, duelo de treino e simulado para quatro faixas etárias. Dados fictícios.">
 <style>
@@ -78,7 +84,14 @@ header{text-align:center}header h1{font-size:30px}header i{display:block;width:6
 .t3 .ans.sel{border:2px solid #1f2f55;background:#e9eef8}
 small{opacity:.72;font-size:12px}
 .still *,.still{animation:none!important;transition:none!important}
-@media(max-width:480px){body{padding:8px}.phone{width:100%;height:82vh;height:82dvh;border-width:4px;border-radius:26px}}
+@media(max-width:480px){
+body{height:100vh;height:100dvh;min-height:0;overflow:hidden;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 0 0}
+header,.opts,body>small{display:none}
+nav{flex-wrap:nowrap;gap:4px;padding:0 6px}
+nav button{padding:8px 9px;font-size:11px}
+.phone{flex:1;width:100%;height:auto;min-height:0;border:0;border-radius:20px 20px 0 0;box-shadow:none}
+#app{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>

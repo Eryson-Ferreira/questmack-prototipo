@@ -100,6 +100,8 @@ select.esc{width:auto;padding:6px 10px}
 .lesson{background:#fff;color:#1f2f55;border-radius:14px;border-top:5px solid var(--brand);padding:14px;text-align:left;width:100%;flex:none}
 .t4{background:#fbf8f6;color:#1f2f55}
 .t4 .cta{background:var(--brand);color:#fff}
+fieldset{border:1px solid #cfcbc2;border-radius:12px;padding:12px}
+.t0 .ans{background:#fff;text-align:center;font-size:24px;box-shadow:0 5px 0 #1b2a4a33}
 </style>
 </head>
 <body>
@@ -263,10 +265,10 @@ function result(){
 
 /* ---------- aulas, professor e escolas ---------- */
 const lessons=[
- [{m:'Matemática',t:'Contando até 3',x:'Um, dois, três! Conte os dedinhos junto com um adulto.'}],
- [{m:'Matemática',t:'Somar passando do 10',x:'Para somar 7 + 8, faça 7 + 7 = 14 e depois junte mais 1.'}],
- [{m:'Ciências',t:'A célula e suas organelas',x:'A mitocôndria faz a respiração celular e libera energia. O ribossomo produz proteínas.'}],
- [{m:'Matemática',t:'Descontos sucessivos',x:'Multiplique os fatores: 20% e depois 10% de desconto é 0,80 × 0,90 = 0,72, ou seja, 28% no total.'}]];
+ [{m:'Matemática',t:'Contando até 3',q:[['Quantos são um, dois, três?',['2','3','4'],1,'São três.']],x:'Um, dois, três! Conte os dedinhos junto com um adulto.'}],
+ [{m:'Matemática',t:'Somar passando do 10',q:[['Quanto é 7 + 8?',['14','15','16'],1,'7 + 7 é 14. Mais 1, dá 15.']],x:'Para somar 7 + 8, faça 7 + 7 = 14 e depois junte mais 1.'}],
+ [{m:'Ciências',t:'A célula e suas organelas',q:[['Qual organela faz a respiração celular?',['Ribossomo','Mitocôndria','Lisossomo'],1,'A mitocôndria libera energia.'],['Quem produz proteínas?',['Ribossomo','Mitocôndria','Núcleo'],0,'O ribossomo produz proteínas.']],x:'A mitocôndria faz a respiração celular e libera energia. O ribossomo produz proteínas.'}],
+ [{m:'Matemática',t:'Descontos sucessivos',q:[['20% e depois 10% de desconto equivalem a quanto?',['30%','28%','32%'],1,'0,80 × 0,90 = 0,72.']],x:'Multiplique os fatores: 20% e depois 10% de desconto é 0,80 × 0,90 = 0,72, ou seja, 28% no total.'}]];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const homes=[kidHome,mapHome,duelHome,dash].map((h,i)=>function home(){
   h();
@@ -280,21 +282,59 @@ function aulas(i){
 }
 function aula(i,k){
   const l=lessons[i][k];
-  show(`<button id="back" style="align-self:flex-start">← Aulas</button><div class="lesson col"><small>${esc(l.m)}</small><h2>${esc(l.t)}</h2><p style="line-height:1.6;white-space:pre-wrap">${esc(l.x)}</p>${i===0?'<button class="aulas" id="hear">🔊 Ouvir</button>':''}</div><button class="cta" id="go">${['▶ Brincar','Fazer a missão','Praticar no duelo','Fazer o simulado'][i]}</button>`);
+  show(`<button id="back" style="align-self:flex-start">← Aulas</button><div class="lesson col"><small>${esc(l.m)}</small><h2>${esc(l.t)}</h2><p style="line-height:1.6;white-space:pre-wrap">${esc(l.x)}</p>${i===0?'<button class="aulas" id="hear">🔊 Ouvir</button>':''}</div><button class="cta" id="go">🎯 Fazer missão · ${l.q.length} ${l.q.length>1?'perguntas':'pergunta'}</button>`);
   on('#back',()=>aulas(i));on('#hear',()=>say(l.t+'. '+l.x));
-  on('#go',()=>{homes[i]();app.querySelector('#go').click()});
+  on('#go',()=>mission(i,k,0,0));
+}
+function mission(i,k,n,hits){
+  const l=lessons[i][k],[q,a,c,why]=l.q[n];
+  show(`<div class="row between"><button id="back">✕ Sair</button><b>${n+1} de ${l.q.length}</b></div><div class="lesson"><small>Missão · ${esc(l.t)}</small><h2>${esc(q)}</h2></div>${i===0?'<button class="aulas" id="hear">🔊 Ouvir</button>':''}<div class="col">${a.map(x=>`<button class="ans">${esc(x)}</button>`).join('')}</div><div id="fb"></div>`);
+  const read=()=>say(q+'. '+a.join(', '));
+  if(i===0)read();
+  on('#back',()=>aula(i,k));on('#hear',read);
+  let done=false;
+  on('.ans',(e,j)=>{
+    if(done)return;done=true;
+    const ok=j===c,total=hits+(ok?1:0);tone(ok);
+    app.querySelectorAll('.ans')[c].classList.add('ok');if(!ok)e.classList.add('no','shake');
+    $('#fb').innerHTML=`<div class="lesson col"><b>${ok?'Mandou bem!':'Quase lá!'}</b>${why?`<span>${esc(why)}</span>`:''}<button class="cta" id="nx">Continuar</button></div>`;
+    on('#nx',()=>n+1<l.q.length?mission(i,k,n+1,total):missionEnd(i,k,total));
+    $('#nx').scrollIntoView({block:'end'});
+  });
+}
+function missionEnd(i,k,hits){
+  const l=lessons[i][k];
+  show(`<div class="col center" style="margin-top:80px"><div class="big" style="font-size:100px;animation:pop .7s">${i===0?'🌟':'🏅'}</div><h1>Missão concluída!</h1>${i===0?'<h2>Muito bem!</h2>':`<h2>${hits} de ${l.q.length} acertos</h2>`}</div><button class="cta" id="go">Voltar às aulas</button><button class="aulas" id="again">Refazer missão</button>`);
+  confetti();tone(1);on('#go',()=>aulas(i));on('#again',()=>mission(i,k,0,0));
+}
+function questionFields(n){
+  return `<fieldset class="col form qf"><legend><b>Pergunta ${n}</b></legend><label>Enunciado<input class="f-q"></label>
+  ${[1,2,3].map(j=>`<label>Alternativa ${'ABC'[j-1]}<input class="f-a"></label>`).join('')}
+  <label>Resposta certa<select class="f-c"><option value="0">A</option><option value="1">B</option><option value="2">C</option></select></label>
+  <label>Explicação (opcional)<input class="f-w"></label></fieldset>`;
 }
 function teacher(){
   show(`<small>Painel do professor · no produto final, será web</small><h2>Nova aula</h2>
-  <div class="col form"><label>Turma<select id="f-t">${tabs.slice(0,4).map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></label>
+  <div class="col form" style="flex:none"><label>Turma<select id="f-t">${tabs.slice(0,4).map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></label>
   <label>Matéria<input id="f-m" value="História"></label><label>Título da aula<input id="f-n" placeholder="Ex.: Proclamação da República"></label>
   <label>Conteúdo<textarea id="f-x" rows="5" placeholder="Escreva o assunto da aula"></textarea></label></div>
-  <button class="cta" id="pub">Publicar aula</button><p id="msg" role="status"></p>`);
+  <h2>Perguntas da missão</h2><div class="col" id="qs" style="flex:none">${questionFields(1)}</div>
+  <button class="aulas" id="more">+ Adicionar pergunta</button><button class="cta" id="pub">Publicar aula e missão</button><p id="msg" role="status"></p>`);
+  on('#more',()=>$('#qs').insertAdjacentHTML('beforeend',questionFields(app.querySelectorAll('.qf').length+1)));
   on('#pub',()=>{
     const [t,m,n,x]=['t','m','n','x'].map(k=>$('#f-'+k).value.trim());
-    if(!m||!n||!x){$('#msg').textContent='Preencha matéria, título e conteúdo.';return}
-    lessons[t].unshift({m,t:n,x});$('#msg').textContent=`✓ Publicada. Abra a faixa ${tabs[t]} e toque em Minhas aulas.`;
-    $('#f-n').value=$('#f-x').value='';
+    const fail=text=>{$('#msg').textContent=text;$('#msg').scrollIntoView({block:'end'})};
+    if(!m||!n||!x)return fail('Preencha matéria, título e conteúdo.');
+    const q=[];
+    for(const [k,f] of [...app.querySelectorAll('.qf')].entries()){
+      const text=f.querySelector('.f-q').value.trim(),a=[...f.querySelectorAll('.f-a')].map(e=>e.value.trim());
+      if(!text&&!a.some(Boolean))continue;
+      if(!text||!a.every(Boolean))return fail(`Complete o enunciado e as 3 alternativas da pergunta ${k+1}.`);
+      q.push([text,a,+f.querySelector('.f-c').value,f.querySelector('.f-w').value.trim()]);
+    }
+    if(!q.length)return fail('Crie pelo menos 1 pergunta.');
+    lessons[t].unshift({m,t:n,x,q});
+    teacher();$('#f-t').value=t;fail(`✓ Publicada. Abra a faixa ${tabs[t]} e toque em Minhas aulas.`);
   });
 }
 homes.push(teacher);

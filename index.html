@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuestMack — protótipo</title>
+<meta name="claude:search" content="Protótipo clicável de um app de estudo gamificado. Mostra telas de celular com quizzes, mapa de missões, duelo de treino e simulado para quatro faixas etárias. Dados fictícios.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;background:#871f29;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:active{transform:scale(.95)}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+nav button{background:#fbf8f6;color:#1f2f55;padding:8px 14px;border-radius:20px;font-size:14px;font-weight:700}
+nav button[aria-pressed=true]{background:#1f2f55;color:#fff}
+header{text-align:center}header h1{font-size:30px}header i{display:block;width:60px;height:4px;background:#1f2f55;margin:4px auto}
+.opts{display:flex;gap:16px;font-size:13px;opacity:.85}
+.phone{width:375px;max-width:100%;height:740px;border:10px solid #05060a;border-radius:44px;overflow:hidden;position:relative;background:#fff;box-shadow:0 20px 60px #0008}
+#app{position:absolute;inset:0;overflow-y:auto;padding:22px 18px 28px;display:flex;flex-direction:column;gap:14px}
+#app>*{animation:up .45s both}
+#app>*:nth-child(2){animation-delay:.06s}#app>*:nth-child(3){animation-delay:.12s}#app>*:nth-child(4){animation-delay:.18s}#app>*:nth-child(n+5){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(460px)}}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ffffff55}}
+@keyframes fall{to{transform:translateY(760px) rotate(540deg)}}
+.float{animation:float 2.4s ease-in-out infinite!important}
+.shake{animation:shake .25s 2!important}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:10px}
+.confetti{position:absolute;top:-14px;width:9px;height:14px;animation:fall 1.8s ease-in forwards;pointer-events:none;z-index:9}
+.bar{height:12px;background:#0002;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:currentColor;transition:width 1s;animation:grow 1s}
+@keyframes grow{from{width:0}}
+.big{font-size:54px;line-height:1}
+.center{text-align:center;align-items:center}
+.cta{padding:15px;border-radius:18px;font-weight:800;font-size:17px;width:100%}
+.ans{padding:14px;border-radius:14px;text-align:left;font-weight:700;width:100%}
+.ans.picked{outline:3px solid #7df9ff}
+.ans.ok{background:#1f9d55!important;color:#fff!important}
+.ans.no{background:#c0392b!important;color:#fff!important}
+/* infantil */
+.t0{background:linear-gradient(#8fd8ff,#dff5ff 62%,#8ed36b 62%,#63b84a);color:#1b2a4a}
+.cloud{position:absolute;width:90px;height:30px;background:#fff;border-radius:30px;animation:drift 22s linear infinite!important;opacity:.9;left:0}
+.t0 .cta{background:#b72b35;color:#fff;font-size:24px;border-radius:40px;padding:20px;box-shadow:0 7px 0 #7c1a22;animation:pulse 1.8s infinite}
+.round{width:64px;height:64px;border-radius:50%;background:#fff;font-size:30px;box-shadow:0 5px 0 #0002;flex:none}
+.apples{display:flex;justify-content:center;gap:12px;font-size:70px;min-height:110px}
+.apples button.counted{filter:drop-shadow(0 0 10px #ffd400);animation:pop .4s}
+.nums{display:flex;justify-content:center;gap:14px}
+.nums button{width:88px;height:96px;font-size:48px;font-weight:900;background:#fff;border-radius:26px;box-shadow:0 7px 0 #1b2a4a33;color:#1b2a4a}
+/* anos iniciais */
+.t1{background:linear-gradient(#ffe9a8,#ffc46b);color:#3d2410}
+.map{position:relative;height:440px;flex:none}
+.map svg{position:absolute;inset:0}
+.node{position:absolute;width:74px;height:74px;border-radius:50%;background:#fff;border:6px solid #b72b35;font-size:30px;transform:translate(-50%,-50%)}
+.node.lock{border-color:#a89072;filter:grayscale(1);opacity:.75}
+.node.now{animation:pulse 1.4s infinite}
+.t1 .card{background:#fbf8f6;border-top:6px solid #b72b35;border-radius:22px;padding:16px;box-shadow:0 6px 0 #c9853a}
+.t1 .ans{background:#fff;border:3px solid #e79b3b}
+.t1 .cta{background:#b72b35;color:#fff;box-shadow:0 6px 0 #7c1a22}
+/* anos finais */
+.t2{background:radial-gradient(at 20% 0,#3b1d5e,#0d0f1f 60%);color:#eef}
+.t2 .card{background:#ffffff0f;border:1px solid #7df9ff44;border-radius:16px;padding:14px}
+.t2 .cta{background:linear-gradient(90deg,#ff3d6e,#8a4bff);box-shadow:0 0 22px #ff3d6e77}
+.t2 .ans{background:#ffffff14;border:1px solid #ffffff33}
+.ava{width:62px;height:62px;border-radius:18px;font-size:34px;display:grid;place-items:center;background:#8a4bff55;border:2px solid #7df9ff}
+.neon{color:#7df9ff}
+/* medio */
+.t3{background:#fbf8f6;color:#1f2f55}
+.t3 h2,.t3 h1{color:#1f2f55}
+.t3 .card{background:#f4e9ea;border-top:5px solid #b72b35;border-radius:12px;padding:14px}
+.t3 .cta{background:#b72b35;color:#fff;border-radius:10px;font-size:15px}
+.t3 .ans{background:#fff;border:1px solid #cfcbc2;font-weight:500;font-size:14px;border-radius:10px}
+.t3 .ans.sel{border:2px solid #1f2f55;background:#e9eef8}
+small{opacity:.72;font-size:12px}
+.still *,.still{animation:none!important;transition:none!important}
+@media(max-width:480px){body{padding:8px}.phone{width:100%;height:82vh;height:82dvh;border-width:4px;border-radius:26px}}
+</style>
+</head>
+<body>
+<header><h1>QuestMack</h1><i></i><p>Seu conhecimento entra em jogo.</p></header>
+<nav id="nav"></nav>
+<div class="opts">
+  <label><input type="checkbox" id="snd" checked> Som e narração</label>
+  <label><input type="checkbox" id="mot"> Reduzir animações</label>
+</div>
+<div class="phone"><div id="app"></div></div>
+<small>Protótipo de demonstração · nomes, questões e números fictícios</small>
+
+<script>
+const $=s=>document.querySelector(s), app=$('#app'), phone=$('.phone');
+const tabs=['4–6 · Infantil','7–9 · Anos Iniciais','10–14 · Anos Finais','15–17 · Médio'];
+let tier=0, state={};
+let ac;
+function tone(ok){
+  if(!$('#snd').checked)return;
+  ac=ac||new AudioContext();
+  (ok?[523,659,784]:[220,180]).forEach((f,i)=>{
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;
+    o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2);
+  });
+}
+function say(t){
+  if(!$('#snd').checked||!window.speechSynthesis)return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.9;speechSynthesis.speak(u);
+}
+function confetti(){
+  if($('#mot').checked)return;
+  for(let i=0;i<50;i++){const c=document.createElement('i');c.className='confetti';
+    c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 85% 55%);animation-delay:${Math.random()*.5}s`;
+    phone.append(c);setTimeout(()=>c.remove(),2600);}
+}
+function show(html){clearInterval(state.timer);app.className='t'+tier+($('#mot').checked?' still':'');app.innerHTML=html;app.scrollTop=0}
+const on=(sel,fn)=>app.querySelectorAll(sel).forEach((e,i)=>e.onclick=()=>fn(e,i));
+
+/* ---------- 4–6 ---------- */
+const mascot=`<svg class="float" width="170" height="160" viewBox="0 0 170 160" aria-label="Pingo, o mascote">
+<path d="M85 8C110 40 148 68 148 100a63 56 0 0 1-126 0C22 68 60 40 85 8Z" fill="#3da9fc"/>
+<circle cx="64" cy="92" r="15" fill="#fff"/><circle cx="106" cy="92" r="15" fill="#fff"/><circle cx="67" cy="95" r="7" fill="#1b2a4a"/><circle cx="103" cy="95" r="7" fill="#1b2a4a"/>
+<path d="M64 120q21 20 42 0" stroke="#1b2a4a" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+const clouds=`<div class="cloud" style="top:60px"></div><div class="cloud" style="top:170px;animation-delay:-11s!important"></div>`;
+function kidHome(){
+  show(`${clouds}<div class="col center" style="margin-top:80px">${mascot}<h1>Oi! Eu sou o Pingo</h1></div>
+  <button class="cta" id="go">▶ Brincar</button><div class="row" style="justify-content:center;margin-top:20px"><button class="round" id="hear" aria-label="Ouvir">🔊</button></div>`);
+  on('#hear',()=>say('Oi! Eu sou o Pingo. Aperte o botão vermelho para brincar.'));
+  on('#go',()=>{say('Toque em cada maçã para contar.');kidGame()});
+}
+function kidGame(){
+  let n=0;
+  show(`${clouds}<div class="row between"><button class="round" id="back" aria-label="Voltar">🏠</button><button class="round" id="hear" aria-label="Ouvir">🔊</button></div>
+  <h1 style="text-align:center">Quantas maçãs?</h1><div class="apples"><button>🍎</button><button>🍎</button><button>🍎</button></div>
+  <div class="nums"><button>2</button><button>3</button><button>4</button></div><div class="col center" id="fb">${mascot}</div>`);
+  on('#back',kidHome);on('#hear',()=>say('Quantas maçãs? Toque em cada uma para contar.'));
+  on('.apples button',e=>{if(e.classList.contains('counted'))return;e.classList.add('counted');say(['um','dois','três'][n++])});
+  on('.nums button',e=>{
+    if(e.textContent==='3'){tone(1);confetti();say('Muito bem! São três maçãs.');
+      $('#fb').innerHTML=`<div class="big" style="animation:pop .6s">🌟</div><h2>Muito bem!</h2><button class="cta" id="again">Outra vez</button>`;on('#again',kidGame);}
+    else{e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');say('Quase! Vamos contar juntos.');}
+  });
+}
+
+/* ---------- 7–9 ---------- */
+const q1=[['Quanto é 7 + 8?',['14','15','16'],1,'7 + 7 é 14. Mais 1, dá 15.'],
+ ['Qual palavra é um substantivo?',['Correr','Bonito','Cachorro'],2,'Substantivo dá nome a seres e coisas.'],
+ ['Onde o Sol nasce?',['No leste','No oeste','No sul'],0,'O Sol nasce a leste e se põe a oeste.']];
+function mapHome(){
+  const done=state.done1;
+  const pts=[[70,390],[230,320],[100,225],[255,140],[150,45]];
+  show(`<div class="row between"><h2>🦊 Trilha da Nina</h2><b>⭐ ${done?12:9}</b></div>
+  <div class="map"><svg width="100%" height="100%" viewBox="0 0 320 440" preserveAspectRatio="none"><path d="M70 390C160 400 250 380 230 320S80 290 100 225S270 200 255 140S180 80 150 45" stroke="#9a5a1e" stroke-width="9" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/></svg>
+  ${pts.map((p,i)=>{const open=done?3:2;return `<button class="node ${i>open?'lock':i===open?'now':''}" style="left:${p[0]/3.2}%;top:${p[1]/4.4}%">${i<open?'⭐':['🌱','🏕️','🌉','⛰️','🏆'][i]}</button>`}).join('')}</div>
+  <button class="cta" id="go">Começar missão</button>`);
+  on('#go,.node.now',()=>{state.i=0;state.hits=0;mapQ()});
+}
+function mapQ(){
+  const [q,a,c,why]=q1[state.i];
+  show(`<div class="row between"><button id="back">✕ Sair</button><b>${state.i+1} de 3</b></div><div class="bar" style="color:#b72b35;flex:none"><i style="width:${state.i/3*100}%;animation:none"></i></div>
+  <div class="big float" style="text-align:center">🦊</div><div class="card"><h2>${q}</h2></div><div class="col">${a.map(x=>`<button class="ans">${x}</button>`).join('')}</div><div id="fb"></div>`);
+  on('#back',mapHome);
+  let answered=false;
+  on('.ans',(e,i)=>{
+    if(answered)return;answered=true;
+    const ok=i===c;if(ok)state.hits++;tone(ok);
+    app.querySelectorAll('.ans')[c].classList.add('ok');if(!ok)e.classList.add('no','shake');
+    $('#fb').innerHTML=`<div class="card col"><b>${ok?'Mandou bem!':'Quase lá!'}</b><span>${why}</span><button class="cta" id="nx">Continuar</button></div>`;
+    on('#nx',()=>{++state.i<3?mapQ():mapEnd()});$('#nx').scrollIntoView({block:'end'});
+  });
+}
+function mapEnd(){
+  state.done1=true;
+  show(`<div class="col center" style="margin-top:110px"><div class="big" style="font-size:110px;animation:pop .7s">🏅</div><h1>Missão concluída!</h1><h2>${state.hits} de 3 acertos</h2><p>Você ganhou a medalha Exploradora.</p></div><button class="cta" id="go">Voltar ao mapa</button>`);
+  confetti();tone(1);on('#go',mapHome);
+}
+
+/* ---------- 10–14 ---------- */
+const avatars=['🐺','🐉','🦅','🤖','🐙'];
+const q2=[['Qual organela faz a respiração celular?',['Ribossomo','Mitocôndria','Lisossomo'],1],
+ ['Quanto é 30% de 250?',['75','65','80'],0],
+ ['Em que ano foi proclamada a República no Brasil?',['1822','1888','1889'],2]];
+function duelHome(){
+  state.av=state.av||0;state.xp=state.xp||640;
+  show(`<div class="row"><button class="ava" id="av">${avatars[state.av]}</button><div style="flex:1"><b>Rafa_07</b> <small>Nível 8</small><div class="bar neon" style="margin-top:6px"><i style="width:${state.xp/10}%"></i></div><small>${state.xp} / 1000 XP · toque no avatar para trocar</small></div></div>
+  <div class="card col"><small class="neon">TEMPORADA 1 · DUELO</small><h2>Desafie um rival</h2><p>3 questões iguais para os dois. Acerto vale mais que velocidade.</p><button class="cta" id="go">⚔️ Duelo de treino</button></div>
+  <div class="card"><small class="neon">MISSÃO DA EQUIPE</small><p style="margin:6px 0">Turma 8º A · 164 de 200 questões</p><div class="bar" style="color:#ff3d6e"><i style="width:82%"></i></div></div>
+  <div class="card row between"><span>🔁 Revisar meus erros</span><b class="neon">4</b></div>`);
+  on('#av',()=>{state.av=(state.av+1)%avatars.length;duelHome()});
+  on('#go',()=>{state.i=0;state.me=0;state.bot=0;state.picks=[];duelQ()});
+}
+function score(end){return `<div class="row between card"><div class="center col"><div class="ava">${avatars[state.av]}</div><b>${end?state.me:'?'}</b></div><h2 class="neon">VS</h2><div class="center col"><div class="ava">👾</div><b>${end?state.bot:'?'}</b></div></div>`}
+function duelQ(){
+  const [q,a,c]=q2[state.i];
+  show(`<div class="row between"><button id="back">✕ Sair</button><small>Adversário simulado · ${state.i+1}/3</small></div>${score()}<h2>${q}</h2><div class="col">${a.map(x=>`<button class="ans">${x}</button>`).join('')}</div>`);
+  on('#back',duelHome);
+  let answered=false;
+  on('.ans',(e,i)=>{
+    if(answered)return;answered=true;
+    const ok=i===c;if(ok)state.me+=100;if(state.i!==1)state.bot+=100;
+    state.picks[state.i]=i;e.classList.add('picked');
+    const cur=state.i;setTimeout(()=>{if(tier!==2||state.i!==cur||!e.isConnected)return;++state.i<3?duelQ():duelEnd()},600);
+  });
+}
+function duelEnd(){
+  const r=state.me>state.bot?'Vitória!':state.me===state.bot?'Empate!':'Revanche?';
+  const gain=40+state.me/5;state.xp=Math.min(1000,state.xp+gain);
+  show(`<div class="col center" style="margin-top:60px"><div class="big" style="font-size:96px;animation:pop .7s">⚡</div><h1>${r}</h1></div>${score(true)}<div class="card col"><b class="neon">Gabarito</b>${q2.map(([q,a,c],i)=>`<div><small>${q}</small><br>${state.picks[i]===c?'✅':'❌'} ${a[c]}</div>`).join('')}</div><div class="card center col"><h2 class="neon">+${gain} XP</h2><small>XP não vira nota.</small></div><button class="cta" id="go">Voltar</button>`);
+  if(state.me>=state.bot){confetti();tone(1)}on('#go',duelHome);
+}
+
+/* ---------- 15–17 ---------- */
+const q3=[['Uma loja aplica 20% de desconto e, depois, 10% sobre o novo valor. Qual é o desconto total?',['30%','28%','27%','32%','25%'],1,'0,80 × 0,90 = 0,72. Paga-se 72% do preço, logo o desconto é de 28%.','Matemática'],
+ ['“Penso, logo existo” é uma formulação associada a qual filósofo?',['Platão','Kant','Descartes','Hume','Aristóteles'],2,'A frase sintetiza o ponto de partida do método de Descartes.','Humanas'],
+ ['Um carro percorre 180 km em 2 h 30 min. Qual é a velocidade média?',['60 km/h','72 km/h','75 km/h','80 km/h','90 km/h'],1,'180 ÷ 2,5 = 72 km/h.','Natureza']];
+function dash(){
+  const subj=[['Linguagens',78],['Matemática',54],['Natureza',63],['Humanas',81]];
+  show(`<div><small>Ensino médio · dados de exemplo</small><h2>Sua preparação</h2></div>
+  <div class="card col">${subj.map(([n,v])=>`<div><div class="row between"><span>${n}</span><b>${v}%</b></div><div class="bar" style="color:${v<60?'#b72b35':'#1f2f55'}"><i style="width:${v}%"></i></div></div>`).join('')}<small>Acertos nas últimas questões praticadas</small></div>
+  <div class="card col"><b>Simulado rápido · estilo ENEM</b><small>3 questões · 6 minutos · gabarito ao final</small><button class="cta" id="go">Iniciar simulado</button></div>
+  <div class="card row between"><span>Caderno de erros</span><b>${state.errs??7} questões</b></div>`);
+  on('#go',()=>{state.i=0;state.sel=[];state.end=Date.now()+360000;exam()});
+}
+function exam(){
+  const [q,a,,,m]=q3[state.i];
+  show(`<div class="row between"><button id="back">✕ Sair</button><b id="clk"></b></div><small>Questão ${state.i+1} de 3 · ${m}</small><p style="font-size:17px;line-height:1.5">${q}</p>
+  <div class="col">${a.map((x,i)=>`<button class="ans ${state.sel[state.i]===i?'sel':''}"><b>${'ABCDE'[i]}</b>&ensp;${x}</button>`).join('')}</div><button class="cta" id="nx">${state.i<2?'Próxima':'Finalizar'}</button>`);
+  const tick=()=>{const s=Math.max(0,Math.round((state.end-Date.now())/1000));if(tier!==3)return clearInterval(state.timer);if(!s)return result();$('#clk').textContent=`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+  state.timer=setInterval(tick,1000);tick();
+  on('#back',dash);
+  on('.ans',(e,i)=>{state.sel[state.i]=i;app.querySelectorAll('.ans').forEach(x=>x.classList.toggle('sel',x===e))});
+  on('#nx',()=>{++state.i<3?exam():result()});
+}
+function result(){
+  const hits=q3.filter((q,i)=>state.sel[i]===q[2]).length;state.errs=7+3-hits;
+  show(`<div><small>Resultado</small><h1>${hits} de 3 acertos</h1></div>${q3.map((q,i)=>{const ok=state.sel[i]===q[2];return `<div class="card col"><b style="color:${ok?'#1f7a45':'#b72b35'}">${ok?'✓ Correta':'✕ Revisar'} · ${q[4]}</b><span>${q[0]}</span><small>Gabarito: ${'ABCDE'[q[2]]}. ${q[3]}</small></div>`}).join('')}<button class="cta" id="go">Voltar ao painel</button>`);
+  on('#go',dash);
+}
+
+const homes=[kidHome,mapHome,duelHome,dash];
+function pick(i){tier=i;window.speechSynthesis?.cancel();state={};[...$('#nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));homes[i]()}
+tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>pick(i);$('#nav').append(b)});
+$('#mot').onchange=e=>app.classList.toggle('still',e.target.checked);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)$('#mot').checked=true;
+pick(0);
+</script>
+</body>
+</html>
